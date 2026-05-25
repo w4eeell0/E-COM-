@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ product.title }} — E.COM{% endblock %}
+
+{% block stylesheets %}
+<style>
+.product-detail { max-width: 1400px; margin: 0 auto; padding: 3rem 2rem; }
+.product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+@media(max-width:768px) { .product-layout { grid-template-columns: 1fr; gap: 2rem; } }
+
+.product-gallery {
+    background: var(--gray); border: 1px solid var(--border);
+    border-radius: 16px; aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.product-gallery img { width:100%; height:100%; object-fit:cover; }
+.product-gallery-placeholder { font-size: 8rem; opacity: 0.3; }
+
+.product-info { display: flex; flex-direction: column; gap: 1.5rem; }
+.product-breadcrumb { color: var(--text-muted); font-size: 0.85rem; }
+.product-breadcrumb a { color: var(--accent); text-decoration: none; }
+.product-category-tag {
+    display: inline-block; background: rgba(255,69,0,0.1);
+    border: 1px solid rgba(255,69,0,0.3); color: var(--accent);
+    padding: 0.3rem 0.8rem; border-radius: 100px;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+}
+.product-title {
+    font-family: 'Syne', sans-serif; font-size: 2.5rem;
+    font-weight: 800; line-height: 1.1; letter-spacing: -1px;
+}
+.product-price-block {
+    background: var(--gray); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem;
+}
+.product-price-main { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; color: var(--accent); }
+.product-divider { height: 1px; background: var(--border); }
+
+/* FORM */
+.cart-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.form-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+.form-control {
+    background: var(--gray2); border: 1px solid var(--border);
+    color: var(--white); border-radius: 8px; padding: 0.75rem 1rem;
+    font-size: 1rem; width: 100%; transition: border-color 0.2s;
+}
+.form-control:focus { outline: none; border-color: var(--accent); }
+.qty-wrapper { display: flex; align-items: center; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; width: fit-content; }
+.qty-btn { background: var(--gray2); border: none; color: var(--white); width: 44px; height: 44px; cursor: pointer; font-size: 1.1rem; transition: background 0.2s; }
+.qty-btn:hover { background: var(--accent); }
+.qty-input { background: var(--gray); border: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border); color: var(--white); width: 60px; height: 44px; text-align: center; font-size: 1rem; }
+
+.product-features { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.feature { display: flex; align-items: center; gap: 0.6rem; color: var(--text-muted); font-size: 0.85rem; }
+.feature i { color: var(--accent); }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="product-detail">
+    <div class="product-breadcrumb" style="margin-bottom:2rem;">
+        <a href="{{ path('app_home') }}">Accueil</a> /
+        <a href="{{ path('app_browse_categories') }}">Catégories</a> /
+        <a href="{{ path('app_products_by_category', {slug: product.category.slug}) }}">{{ product.category.name }}</a> /
+        {{ product.title }}
+    </div>
+
+    <div class="product-layout">
+        <!-- GALLERY -->
+        <div>
+            <div class="product-gallery">
+                {% if product.image %}
+                    <img src="{{ asset('images/' ~ product.image) }}" alt="{{ product.title }}">
+                {% else %}
+                    <div class="product-gallery-placeholder">🛍️</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- INFO -->
+        <div class="product-info">
+            <span class="product-category-tag">{{ product.category.name }}</span>
+            <h1 class="product-title">{{ product.title }}</h1>
+
+            <div class="product-price-block">
+                <div style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.3rem;">PRIX</div>
+                <div class="product-price-main">{{ product.sellPrice|number_format(2, '.', ' ') }} €</div>
+                <div style="color:var(--text-muted); font-size:0.8rem; margin-top:0.3rem;">TTC, livraison gratuite</div>
+            </div>
+
+            <div class="product-divider"></div>
+
+            <!-- ADD TO CART FORM -->
+            <form action="{{ path('app_cart_add', {id: product.id}) }}" method="POST" class="cart-form">
+                <div class="form-group">
+                    <label class="form-label">Quantité</label>
+                    <div class="qty-wrapper">
+                        <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+                        <input type="number" name="quantity" id="qty" value="1" min="1" max="99" class="qty-input" readonly>
+                        <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+                    </div>
+                </div>
+                <input type="hidden" name="_token" value="{{ csrf_token('add_to_cart') }}">
+                <button type="submit" class="btn btn-primary" style="font-size:1rem; padding:1rem 2rem;">
+                    <i class="fas fa-shopping-bag"></i> Ajouter au panier
+                </button>
+            </form>
+
+            <div class="product-divider"></div>
+
+            <div class="product-features">
+                <div class="feature"><i class="fas fa-truck"></i> Livraison gratuite</div>
+                <div class="feature"><i class="fas fa-undo"></i> Retour 30 jours</div>
+                <div class="feature"><i class="fas fa-shield-alt"></i> Garantie 2 ans</div>
+                <div class="feature"><i class="fas fa-lock"></i> Paiement sécurisé</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+function changeQty(delta) {
+    const input = document.getElementById('qty');
+    const val = parseInt(input.value) + delta;
+    if (val >= 1 && val <= 99) input.value = val;
+}
+</script>
+{% endblock %}

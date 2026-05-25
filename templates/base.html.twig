@@ -1,24 +1,190 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ECOM Store{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #f5f5f0;
+            --accent: #ff4500;
+            --accent2: #ffd700;
+            --gray: #1a1a1a;
+            --gray2: #2a2a2a;
+            --text-muted: #888;
+            --border: #333;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+        }
+        /* NAV */
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(10,10,10,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+        }
+        .nav-inner {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        .nav-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem; font-weight: 800;
+            color: var(--white); text-decoration: none;
+            letter-spacing: -1px;
+        }
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none;
+            font-size: 0.9rem; font-weight: 500;
+            transition: color 0.2s; letter-spacing: 0.5px;
+        }
+        .nav-links a:hover { color: var(--white); }
+        .nav-actions { display: flex; gap: 1rem; align-items: center; }
+        .btn-nav {
+            padding: 0.4rem 1rem;
+            border: 1px solid var(--border);
+            background: transparent; color: var(--white);
+            border-radius: 6px; cursor: pointer;
+            font-size: 0.85rem; text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-nav:hover { background: var(--gray2); border-color: var(--accent); }
+        .btn-nav-accent {
+            background: var(--accent); border-color: var(--accent);
+            color: var(--white); font-weight: 600;
+        }
+        .btn-nav-accent:hover { background: #ff6030; }
+        .cart-badge {
+            position: relative; display: inline-flex;
+            align-items: center; gap: 0.4rem;
+        }
+        .badge {
+            background: var(--accent); color: white;
+            border-radius: 50%; width: 18px; height: 18px;
+            font-size: 0.65rem; display: flex; align-items: center;
+            justify-content: center; font-weight: 700;
+            position: absolute; top: -8px; right: -10px;
+        }
+        /* FLASH MESSAGES */
+        .flash-messages { padding: 1rem 2rem; }
+        .flash {
+            padding: 0.8rem 1.2rem; border-radius: 8px;
+            margin-bottom: 0.5rem; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+        .flash-success { background: #0d3320; border: 1px solid #1a6640; color: #4ade80; }
+        .flash-error { background: #3d0d0d; border: 1px solid #7a1a1a; color: #f87171; }
+        .flash-info { background: #0d2033; border: 1px solid #1a4066; color: #60a5fa; }
+        /* MAIN */
+        main { min-height: calc(100vh - 130px); }
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        /* BUTTONS */
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.75rem 1.5rem; border-radius: 8px;
+            font-family: 'Syne', sans-serif; font-weight: 600;
+            font-size: 0.9rem; cursor: pointer; text-decoration: none;
+            border: none; transition: all 0.2s; letter-spacing: 0.3px;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #ff6030; transform: translateY(-1px); }
+        .btn-secondary {
+            background: var(--gray2); color: var(--white);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: var(--gray); border-color: var(--accent); }
+        .btn-danger { background: #7a1a1a; color: white; }
+        .btn-danger:hover { background: #9a2020; }
+        /* CARDS */
+        .card {
+            background: var(--gray); border: 1px solid var(--border);
+            border-radius: 12px; overflow: hidden;
+            transition: all 0.3s;
+        }
+        .card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(255,69,0,0.1); }
+        /* SECTION */
+        .section { padding: 4rem 2rem; max-width: 1400px; margin: 0 auto; }
+        .section-title {
+            font-family: 'Syne', sans-serif; font-size: 2.5rem;
+            font-weight: 800; margin-bottom: 0.5rem;
+        }
+        .section-title span { color: var(--accent); }
+        .section-subtitle { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 1rem; }
+        /* GRID */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+    </style>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<nav>
+    <div class="nav-inner">
+        <a href="{{ path('app_home') }}" class="nav-logo">E<span>.</span>COM</a>
+        <div class="nav-links">
+            <a href="{{ path('app_home') }}"><i class="fas fa-home"></i> Accueil</a>
+            <a href="{{ path('app_browse_categories') }}"><i class="fas fa-th"></i> Catégories</a>
+        </div>
+        <div class="nav-actions">
+            {% if app.user %}
+                <span style="color: var(--text-muted); font-size:0.85rem;">Bienvenue, <strong style="color:var(--accent)">{{ app.user.email }}</strong></span>
+                <a href="{{ path('app_profile') }}" class="btn-nav"><i class="fas fa-user"></i></a>
+                <a href="{{ path('app_logout') }}" class="btn-nav"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn-nav">Connexion</a>
+                <a href="{{ path('app_register') }}" class="btn-nav btn-nav-accent">Inscription</a>
+            {% endif %}
+            <a href="{{ path('app_cart') }}" class="btn-nav cart-badge">
+                <i class="fas fa-shopping-bag"></i>
+                {% set cart = app.session.get('cart') %}
+                {% if cart and cart.cartItems|length > 0 %}
+                    <span class="badge">{{ cart.cartItems|length }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+</nav>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+{% for type, messages in app.flashes %}
+    <div class="flash-messages">
+        {% for message in messages %}
+            <div class="flash flash-{{ type }}">
+                {% if type == 'success' %}<i class="fas fa-check-circle"></i>
+                {% elseif type == 'error' %}<i class="fas fa-exclamation-circle"></i>
+                {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endfor %}
 
-        {% set frankenphpHotReload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphpHotReload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+<main>
+    {% block body %}{% endblock %}
+</main>
+
+<footer>
+    <p>© 2026 E.COM — Tous droits réservés | <a href="{{ path('app_browse_categories') }}" style="color:var(--accent);text-decoration:none;">Parcourir les catégories</a></p>
+</footer>
+{% block javascripts %}{% endblock %}
+</body>
 </html>
